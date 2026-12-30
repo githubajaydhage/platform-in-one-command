@@ -1,0 +1,37 @@
+name: Build it from nothing and try every promise
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '41 5 * * 2' # every Tuesday
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: One command
+        run: STEPS=$PWD/steps.txt ./up.sh
+      - name: Eight promises
+        run: node prove.mjs steps.txt
+      - if: failure()
+        run: kubectl get applications -n argocd; kubectl get applications -n argocd -o json | jq '.items[] | {name: .metadata.name, conditions: .status.conditions, message: .status.operationState.message}'; kubectl get pods -A
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

@@ -1,7 +1,7 @@
 # The way in: Envoy Gateway, with the standard Gateway API
 apiVersion: argoproj.io/v1alpha1
 kind: Application
-metadata: { name: entrance, namespace: argocd }
+metadata: { name: entrance, namespace: argocd, annotations: { argocd.argoproj.io/compare-options: ServerSideDiff=true } }
 spec:
   project: default
   sources:

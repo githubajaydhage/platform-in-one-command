@@ -1,0 +1,6 @@
+:root{--panel:#cfccc4;--plate:#f0efeb;--ink:#23211b;--soft:#504c41;--line:#a29d90;--on:#faf9f6}
+h1{max-width:24ch}#lead{font-size:1.1rem}
+.build{margin-top:2rem;padding:1.4rem 1.5rem 1.6rem}.step{display:grid;grid-template-columns:minmax(8rem,13rem) 1fr;gap:.2rem 1rem;align-items:center;margin-top:.7rem}.step span{position:relative;display:block;height:1.5rem}.step i{position:absolute;top:0;bottom:0;background:var(--flow);border-radius:2px;min-width:3px}.step b{position:absolute;font-weight:400;white-space:nowrap;line-height:1.5rem;padding:0 .5rem}
+.tried{margin-top:3rem}#proofs{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:0 var(--gap)}#proofs li{display:grid;grid-template-columns:auto 1fr;gap:0 .8rem;border-top:1px solid var(--ink);padding:1rem 0 1.3rem;align-content:start}#proofs li>*{min-width:0}#proofs .lamp{margin-top:.2rem}#proofs p{margin-top:.4rem}#proofs code{display:block;overflow-wrap:anywhere;margin-top:.45rem;color:var(--soft);font-size:.86rem}
+.text{display:grid;gap:2rem var(--gap);margin-top:3rem}.text>*{min-width:0}.text ul{padding-left:1.2rem;margin:.7rem 0 0}.text li+li{margin-top:.5rem}.text pre{margin-top:.8rem}
+@media(max-width:34rem){.step{grid-template-columns:1fr}}@media(min-width:56rem){.text,#proofs{grid-template-columns:1fr 1fr}}

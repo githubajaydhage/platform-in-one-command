@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Platform in one command</title><meta name="description" content="From nothing to a running Kubernetes platform with one command: Argo CD, Envoy Gateway, Prometheus, house rules and a gate for AI agents. Every promise is tried out on a real cluster.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="style.css"><script type="module" src="app.mjs"></script></head>
+<body><header class="top"><span>Platform in one command</span><nav><a href="https://github.com/githubajaydhage/platform-in-one-command">Code</a><a href="https://ajaydhage.pages.dev">Ajay Dhage</a></nav></header>
+<main><h1 id="title">From nothing to a running platform with one command</h1>
+<p id="lead">One command builds a cluster of three machines. After that, everything comes from Git: the entrance, the monitoring, the rules and the first shop. Then a second script tries to break each promise.</p>
+<section class="plate build"><h2>How long each part took</h2><div id="steps"></div></section>
+<h2 class="tried">What was tried, and what happened</h2>
+<ol id="proofs"></ol>
+<div class="text"><section><h2>What is inside</h2><ul><li><b>Argo CD</b> keeps the cluster the way Git says.</li><li><b>Envoy Gateway</b> lets visitors in, with the standard Gateway API.</li><li><b>House rules</b> in Kubernetes itself refuse careless settings.</li><li><b>Prometheus</b> sees errors and raises the alarm.</li><li><b>A gate for AI agents</b> stops risky changes until a person agrees. It is <a href="https://githubajaydhage.github.io/agent-safety-gate/">a project of its own</a>.</li><li><b>A shop</b> in three copies, closed to its neighbours. A new team copies its folder.</li></ul></section>
+<section><h2>Use it</h2><p>You need docker, kind, kubectl and jq.</p><pre>git clone https://github.com/githubajaydhage/platform-in-one-command
+cd platform-in-one-command
+./up.sh</pre><p>To change something, copy the repository, put your address in <code>root.yaml</code> and <code>apps/</code>, and push. The cluster follows by itself.</p></section></div></main>
+<footer><p id="made"></p></footer></body></html>

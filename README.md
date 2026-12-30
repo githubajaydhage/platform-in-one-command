@@ -18,7 +18,7 @@ builds a Kubernetes cluster of three machines on your computer and installs Argo
 
 ## Eight promises, each one tried out
 
-`node prove.mjs` deletes the shop, changes it by hand, sends careless settings, knocks from a neighbour, sends an AI agent and makes the shop fail. It writes down what happened. GitHub Actions does this from nothing with every change and every week.
+`node prove.mjs` deletes the shop, changes it by hand, sends careless settings, knocks from a neighbour, sends an AI agent and makes the shop fail. It writes down what happened. GitHub Actions does this from nothing with every change to the code and every week.
 
 ## Add a team
 

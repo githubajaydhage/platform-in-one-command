@@ -16,9 +16,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: One command
+        with:
+          fetch-depth: 0
+      - name: When only the page changed, keep the results of the last test
+        id: last
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ] && git diff --quiet "$BEFORE" HEAD -- . ':!web' ':!README.md' ':!.github' && curl -sf https://githubajaydhage.github.io/platform-in-one-command/proof.json -o web/proof.json; then echo page=only >> "$GITHUB_OUTPUT"; fi
+      - if: steps.last.outputs.page != 'only'
+        name: One command
         run: STEPS=$PWD/steps.txt ./up.sh
-      - name: Eight promises
+      - if: steps.last.outputs.page != 'only'
+        name: Eight promises
         run: node prove.mjs steps.txt
       - if: failure()
         run: |

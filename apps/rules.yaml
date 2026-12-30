@@ -1,0 +1,9 @@
+# House rules. Kubernetes checks them itself, no extra program needed.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: { name: rules, namespace: argocd }
+spec:
+  project: default
+  source: { repoURL: https://github.com/githubajaydhage/platform-in-one-command, targetRevision: main, path: parts/rules }
+  destination: { server: https://kubernetes.default.svc }
+  syncPolicy: { automated: { prune: true, selfHeal: true } }

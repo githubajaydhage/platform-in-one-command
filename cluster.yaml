@@ -1,0 +1,9 @@
+# One machine that runs the cluster and two for the work. Port 8080 of your computer leads to the entrance.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: platform
+nodes:
+  - role: control-plane
+    extraPortMappings: [{ containerPort: 30080, hostPort: 8080 }]
+  - role: worker
+  - role: worker

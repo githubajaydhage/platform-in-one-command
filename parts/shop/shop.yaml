@@ -1,0 +1,70 @@
+# Everything one team needs: its own space with limits, an app in three copies, and a closed door that opens only for visitors.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+  labels: { rules: strict, entrance: open, pod-security.kubernetes.io/enforce: restricted }
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata: { name: shop, namespace: shop }
+spec: { hard: { requests.cpu: "2", requests.memory: 2Gi, limits.memory: 4Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: shop, namespace: shop }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: shop } }
+  strategy: { rollingUpdate: { maxUnavailable: 0 } }
+  template:
+    metadata: { labels: { app: shop }, annotations: { prometheus.io/port: "9797" } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, seccompProfile: { type: RuntimeDefault } }
+      topologySpreadConstraints: # not all copies on one machine
+        - { maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway, labelSelector: { matchLabels: { app: shop } } }
+      containers:
+        - name: shop
+          image: ghcr.io/stefanprodan/podinfo:7.1.0
+          command: [./podinfo, --port=9898, --port-metrics=9797, --level=warn]
+          ports: [{ containerPort: 9898 }, { containerPort: 9797 }]
+          readinessProbe: { httpGet: { path: /readyz, port: 9898 }, periodSeconds: 3 }
+          livenessProbe: { httpGet: { path: /healthz, port: 9898 } }
+          resources: { requests: { cpu: 20m, memory: 32Mi }, limits: { memory: 128Mi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: shop, namespace: shop }
+spec: { selector: { app: shop }, ports: [{ port: 80, targetPort: 9898 }] }
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: shop, namespace: shop }
+spec: { minAvailable: 2, selector: { matchLabels: { app: shop } } }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata: { name: shop, namespace: shop }
+spec:
+  parentRefs: [{ name: entrance, namespace: entrance }]
+  rules: [{ backendRefs: [{ name: shop, port: 80 }] }]
+---
+# Closed for everybody, in both directions ...
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: closed, namespace: shop }
+spec: { podSelector: {}, policyTypes: [Ingress, Egress] }
+---
+# ... except for the entrance, the monitoring and name lookups
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: open, namespace: shop }
+spec:
+  podSelector: { matchLabels: { app: shop } }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - { from: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: entrance } } }], ports: [{ port: 9898 }] }
+    - { from: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: monitoring } } }], ports: [{ port: 9797 }] }
+  egress:
+    - { to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } } }], ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }] }

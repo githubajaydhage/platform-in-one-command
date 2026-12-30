@@ -1,0 +1,26 @@
+# For every namespace with the label "rules: strict"
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata: { name: house-rules }
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - { apiGroups: [apps], apiVersions: [v1], operations: [CREATE, UPDATE], resources: [deployments, statefulsets, daemonsets], scope: "*" }
+  variables:
+    - { name: containers, expression: object.spec.template.spec.containers }
+  validations:
+    - expression: variables.containers.all(c, has(c.resources) && has(c.resources.limits) && 'memory' in c.resources.limits)
+      message: Every container needs a memory limit. Without one, a leak takes the whole machine down.
+    - expression: variables.containers.all(c, c.image.matches('(:[^:/]+|@sha256:[0-9a-f]{64})$') && !c.image.endsWith(':latest'))
+      message: Name the exact version of the image. With "latest" nobody can say what is running, or go back.
+    - expression: variables.containers.all(c, has(c.readinessProbe))
+      message: Every container needs a readiness check. Without one, visitors reach pods that are not ready.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: house-rules }
+spec:
+  policyName: house-rules
+  validationActions: [Deny]
+  matchResources: { namespaceSelector: { matchLabels: { rules: strict } } }

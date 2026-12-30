@@ -1,0 +1,27 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata: { name: entrance }
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  parametersRef: { group: gateway.envoyproxy.io, kind: EnvoyProxy, name: entrance, namespace: entrance }
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata: { name: entrance, namespace: entrance }
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyDeployment: { replicas: 2 }
+      envoyService: # in a cloud, remove this and get a load balancer
+        type: NodePort
+        externalTrafficPolicy: Cluster
+        patch: { type: StrategicMerge, value: { spec: { ports: [{ name: http-80, port: 80, protocol: TCP, nodePort: 30080 }] } } }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata: { name: entrance, namespace: entrance }
+spec:
+  gatewayClassName: entrance
+  listeners:
+    - { name: http, port: 80, protocol: HTTP, allowedRoutes: { namespaces: { from: Selector, selector: { matchLabels: { entrance: open } } } } }

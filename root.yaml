@@ -1,0 +1,17 @@
+# The only file that is applied by hand. It brings the other five applications, and each of them watches a folder in Git.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata: { name: default, namespace: argocd }
+spec:
+  sourceRepos: ['https://github.com/githubajaydhage/*', docker.io/envoyproxy] # nothing else gets in
+  destinations: [{ server: '*', namespace: '*' }]
+  clusterResourceWhitelist: [{ group: '*', kind: '*' }]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: { name: platform, namespace: argocd }
+spec:
+  project: default
+  source: { repoURL: https://github.com/githubajaydhage/platform-in-one-command, targetRevision: main, path: apps }
+  destination: { server: https://kubernetes.default.svc, namespace: argocd }
+  syncPolicy: { automated: { prune: true, selfHeal: true } }

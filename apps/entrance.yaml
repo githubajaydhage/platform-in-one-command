@@ -1,0 +1,14 @@
+# The way in: Envoy Gateway, with the standard Gateway API
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: { name: entrance, namespace: argocd }
+spec:
+  project: default
+  sources:
+    - { repoURL: docker.io/envoyproxy, chart: gateway-helm, targetRevision: v1.10.1 }
+    - { repoURL: https://github.com/githubajaydhage/platform-in-one-command, targetRevision: main, path: parts/entrance }
+  destination: { server: https://kubernetes.default.svc, namespace: entrance }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true, ServerSideApply=true, SkipDryRunOnMissingResource=true]
+    retry: { limit: 10, backoff: { duration: 5s, maxDuration: 30s } }

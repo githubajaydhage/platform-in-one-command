@@ -21,7 +21,10 @@ jobs:
       - name: Eight promises
         run: node prove.mjs steps.txt
       - if: failure()
-        run: kubectl get applications -n argocd; kubectl get applications -n argocd -o json | jq '.items[] | {name: .metadata.name, conditions: .status.conditions, message: .status.operationState.message}'; kubectl get pods -A
+        run: |
+          kubectl get applications -n argocd
+          kubectl get applications -n argocd -o json | jq '.items[] | {name: .metadata.name, conditions: .status.conditions, message: .status.operationState.message}'
+          kubectl get pods -A
       - uses: actions/upload-pages-artifact@v4
         with:
           path: web

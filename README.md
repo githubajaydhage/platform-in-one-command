@@ -16,6 +16,44 @@ builds a Kubernetes cluster of three machines on your computer and installs Argo
 | Gate for AI agents | Stops risky changes until a person agrees | [agent-safety-gate](https://github.com/githubajaydhage/agent-safety-gate) |
 | Shop | The first tenant: three copies, a quota, a closed network | `parts/shop` |
 
+## Architecture
+
+You run one script. It makes a cluster and installs Argo CD, and Argo CD builds everything else from Git and keeps it that way. On the page you can click through the same map, with the code behind every part: https://githubajaydhage.github.io/platform-in-one-command/#architecture
+
+```mermaid
+flowchart LR
+  you["You"]
+  git["Git"]
+  argo["Argo CD"]
+  rules["House rules"]
+  visitor["Visitor"]
+  entrance["Entrance"]
+  shop["Shop"]
+  monitoring["Monitoring"]
+  neighbour["Other programs"]
+  door["Network rules"]
+  gate["Gate for AI agents"]
+  you --> git
+  git --> argo
+  argo --> rules
+  argo --> shop
+  argo --> monitoring
+  visitor --> entrance
+  entrance --> shop
+  monitoring --> shop
+  neighbour --> door
+  door --> shop
+  gate --> shop
+```
+
+**Follow a visitor, step by step**
+
+1. A visitor opens port 8080. The entrance looks for a route that fits.
+2. The shop brings its own route. The team can change it without asking anybody.
+3. The network rules check where the request comes from. From the entrance it is let in.
+4. One of the three copies answers. A copy that is not ready is left out, so visitors never notice a restart.
+5. Prometheus sees how many answers were errors. When more than 5% fail for 15 seconds, the alarm goes off.
+
 ## Eight promises, each one tried out
 
 `node prove.mjs` deletes the shop, changes it by hand, sends careless settings, knocks from a neighbour, sends an AI agent and makes the shop fail. It writes down what happened. GitHub Actions does this from nothing with every change to the code and every week.
